@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>InvestWise AI</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#F1F5F9;--card:#fff;--tx:#0F172A;--mut:#64748B;--bd:#E2E8F0;--pri:#2563EB;--navy:#0F172A;--grn:#10B981;--red:#EF4444;--amb:#F59E0B;--soft:#EFF6FF;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1220;--card:#111C31;--tx:#E5EDF8;--mut:#94A3B8;--bd:#22304A;--soft:#16264A}}
+:root[data-theme="dark"]{--bg:#0B1220;--card:#111C31;--tx:#E5EDF8;--mut:#94A3B8;--bd:#22304A;--soft:#16264A}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.55}
+aside{position:fixed;inset:0 auto 0 0;width:236px;background:var(--navy);color:#CBD5E1;padding:20px 14px;z-index:30;transition:transform .25s;display:flex;flex-direction:column}
+.logo{display:flex;gap:10px;align-items:center;color:#fff;font-weight:700;font-size:18px;margin:0 6px 24px}
+.logo i{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--pri),var(--grn));display:grid;place-items:center;font-style:normal}
+.nav{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;color:inherit;padding:11px 12px;border-radius:10px;font:inherit;cursor:pointer;margin-bottom:4px;text-align:left;transition:.2s}
+.nav:hover{background:#1E293B;color:#fff}.nav.on{background:var(--pri);color:#fff}
+svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sbn{margin-top:auto;font-size:11.5px;color:#94A3B8;padding:12px;background:#1E293B;border-radius:10px}
+main{margin-left:236px;padding:22px 26px 40px;min-height:100vh}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.top h1{font-size:22px;margin:0;flex:1}
+#mb{display:none;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px;color:var(--tx);cursor:pointer}
+.view{display:none;animation:up .4s ease}.view.on{display:block}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:15px}
+.g{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.kpi{position:relative;overflow:hidden}.kpi small{color:var(--mut)}.kpi b{display:block;font-size:24px;margin-top:4px}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--pri)}.kpi.gr:before{background:var(--grn)}.kpi.am:before{background:var(--amb)}.kpi.rd:before{background:var(--red)}
+.ch{position:relative;height:270px}
+.bd{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;background:var(--soft);color:var(--pri)}
+.bd.sim{background:#FEF3C7;color:#92400E}.bd.gr{background:#D1FAE5;color:#047857}.bd.rd{background:#FEE2E2;color:#B91C1C}.bd.am{background:#FEF3C7;color:#B45309}
+.note{background:var(--soft);border:1px solid var(--bd);border-left:4px solid var(--amb);padding:11px 14px;border-radius:10px;margin-bottom:16px;font-size:13px}
+input,select,button.b{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+button.b{background:var(--pri);color:#fff;border:0;cursor:pointer;font-weight:600;transition:.2s}button.b:hover{filter:brightness(1.1);transform:translateY(-1px)}button.b.g2b{background:var(--grn)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.bar input{flex:1;min-width:180px}
+.chip{cursor:pointer;padding:7px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.co{cursor:pointer;transition:.2s}.co:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(37,99,235,.15)}
+.row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--bd);font-size:13px}.row span:first-child{color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 10px;border-bottom:1px solid var(--bd);text-align:left}th{color:var(--mut);font-weight:600}td.best{background:#D1FAE5;color:#047857;font-weight:700}
+.sw{overflow-x:auto}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.form label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}.form input{width:100%}
+.pb{height:8px;border-radius:9px;background:var(--bd);overflow:hidden}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--grn));transition:width .8s}
+ul.l{margin:6px 0 0;padding-left:18px}ul.l li{margin-bottom:3px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sg div{padding:12px;border-radius:10px;border:1px solid var(--bd)}.sg b{display:block;margin-bottom:2px}
+#md{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}#md.on{display:flex}
+#md>div{background:var(--card);border-radius:16px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:22px;animation:up .3s}
+.rep h4{margin:16px 0 6px;color:var(--pri)}.rep p{margin:4px 0}
+@media(max-width:900px){aside{transform:translateX(-100%)}aside.open{transform:none}main{margin-left:0;padding:16px}#mb{display:block}.g4{grid-template-columns:1fr 1fr}.g2,.sg{grid-template-columns:1fr}}
+@media(max-width:480px){.g4{grid-template-columns:1fr}}
+</style></head><body>
+<aside id="sb"><div class="logo"><i>&#9650;</i>InvestWise AI</div><div id="nav"></div>
+<div class="sbn">Analisis berbasis aturan (rule-based) yang berjalan di browser. Tidak terhubung ke AI/API eksternal.</div></aside>
+<main>
+<div class="top"><button id="mb" aria-label="Menu"></button><h1 id="ttl"></h1><button class="chip" id="th">Tema</button></div>
+<div class="note"><b>Transparansi data:</b> seluruh angka keuangan di aplikasi ini adalah <b>data SIMULASI / ilustratif</b> (periode FY2023, satuan Rp miliar). Nama emiten publik hanya sebagai konteks; angka belum diverifikasi dan bukan data aktual. Perusahaan privat adalah fiktif. Untuk keputusan nyata, rujuk laporan keuangan resmi (idx.co.id / OJK). Bukan nasihat investasi.</div>
+
+<section class="view" id="v-dash"><div class="g g4" id="kp"></div>
+<div class="g g2"><div class="card"><h3>Perkembangan Pendapatan (indeks simulasi, 2019 = 100)</h3><div class="ch"><canvas id="c1"></canvas></div></div>
+<div class="card"><h3>Investment Score per Perusahaan</h3><div class="ch"><canvas id="c2"></canvas></div></div></div>
+<div class="g g2"><div class="card"><h3>Peluang Teratas</h3><div id="op"></div></div><div class="card"><h3>Risiko Teratas</h3><div id="rk"></div></div></div></section>
+
+<section class="view" id="v-exp"><div class="bar"><input id="q" placeholder="Cari nama atau kode perusahaan..."><select id="sec"></select>
+<span id="tp"></span></div><div class="g g3" id="lst"></div></section>
+
+<section class="view" id="v-cmp"><div class="card"><div class="bar" style="margin:0"><select id="s1"></select><select id="s2"></select><select id="s3"></select></div></div><div id="cmp"></div></section>
+
+<section class="view" id="v-an"><div class="card"><h3>Data Bisnis (Rp juta/miliar, satu satuan yang sama)</h3><div class="form" id="fm"></div></div><div id="an"></div></section>
+
+<section class="view" id="v-rep"><div class="card"><h3>Pilih perusahaan untuk dilaporkan</h3><div class="bar" id="pick"></div>
+<button class="b" id="gen">Buat Laporan</button> <button class="b g2b" id="dl">Unduh PDF</button></div><div class="card rep" id="rep"></div></section>
+</main>
+<div id="md"><div id="mdc"></div></div>
+<script>
+const $=s=>document.querySelector(s),CH={};
+const P=(d)=>`<svg class="ic" viewBox="0 0 24 24">${d}</svg>`;
+const IC={dash:P('<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>'),exp:P('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'),cmp:P('<path d="M18 20V10M12 20V4M6 20v-6"/>'),an:P('<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'),rep:P('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>')};
+const VW=[['dash','Dashboard'],['exp','Company Explorer'],['cmp','Compare Companies'],['an','Investment Analyzer'],['rep','AI Investment Report']];
+const PUB='Ilustratif (simulasi); verifikasi ke laporan tahunan/IDX',PRV='Fiktif (simulasi)';
+const C=[
+{id:'bbca',n:'Bank Central Asia',t:'BBCA',ty:'Publik',s:'Perbankan',rev:108000,ni:48600,as:1400000,eq:230000,g:11,d:'Bank swasta besar dengan basis dana murah dan layanan transaksi digital.'},
+{id:'tlkm',n:'Telkom Indonesia',t:'TLKM',ty:'Publik',s:'Telekomunikasi',rev:147000,ni:24600,as:287000,eq:150000,g:1.5,d:'Penyedia layanan telekomunikasi, data center, dan infrastruktur digital.'},
+{id:'unvr',n:'Unilever Indonesia',t:'UNVR',ty:'Publik',s:'Barang Konsumsi',rev:38600,ni:4800,as:17000,eq:3000,g:-4,d:'Produsen barang konsumsi harian dengan merek-merek mapan.'},
+{id:'asii',n:'Astra International',t:'ASII',ty:'Publik',s:'Otomotif & Konglomerasi',rev:330000,ni:34000,as:445000,eq:245000,g:6,d:'Konglomerasi otomotif, alat berat, jasa keuangan, dan agribisnis.'},
+{id:'icbp',n:'Indofood CBP',t:'ICBP',ty:'Publik',s:'Barang Konsumsi',rev:67000,ni:7000,as:187000,eq:95000,g:8,d:'Produsen mi instan, makanan olahan, dan minuman kemasan.'},
+{id:'adro',n:'Alamtri / Adaro Energy',t:'ADRO',ty:'Publik',s:'Energi',rev:99000,ni:22000,as:140000,eq:100000,g:-18,d:'Perusahaan energi dan pertambangan batu bara terintegrasi.'},
+{id:'kopi',n:'Kopi Nusantara',t:'UMKM',ty:'Privat',s:'Makanan & Minuman',rev:4.2,ni:0.6,as:2.5,eq:1.8,g:25,d:'UMKM kedai kopi dengan 6 gerai dan penjualan daring (fiktif).'},
+{id:'agri',n:'AgriTani Tech',t:'STARTUP',ty:'Privat',s:'Agritech',rev:18,ni:-3,as:30,eq:12,g:60,d:'Startup marketplace hasil tani dan pembiayaan petani (fiktif).'},
+{id:'logi',n:'LogiKita',t:'STARTUP',ty:'Privat',s:'Logistik',rev:55,ni:2.2,as:40,eq:15,g:35,d:'Startup logistik last-mile untuk UMKM (fiktif).'},
+{id:'batik',n:'Batik Laras',t:'UMKM',ty:'Privat',s:'Fesyen',rev:6.5,ni:0.9,as:4,eq:3,g:12,d:'UMKM batik tulis dengan ekspor skala kecil (fiktif).'}
+].map(c=>({...c,per:'FY2023 (simulasi)',src:c.ty==='Publik'?PUB:PRV}));
+let CUSTOM=null;const pool=()=>CUSTOM?[...C,CUSTOM]:C;
+const f1=v=>isNaN(v)?'n/a':v.toFixed(1),cl=(v,a,b)=>isNaN(v)?0:Math.max(a,Math.min(b,v)),L=c=>c.s==='Perbankan'?12:3;
+const rp=v=>'Rp '+(Math.abs(v)>=1000?(v/1000).toLocaleString('id-ID',{maximumFractionDigits:1})+' T':v.toLocaleString('id-ID',{maximumFractionDigits:1})+' M');
+function M(c){const li=c.as-c.eq;return{margin:c.ni/c.rev*100,roa:c.ni/c.as*100,roe:c.eq>0?c.ni/c.eq*100:NaN,der:c.eq>0?li/c.eq:NaN,li}}
+function score(c){const m=M(c);const p={Margin:cl(m.margin/25,0,1)*25,ROA:cl(m.roa/8,0,1)*20,ROE:cl(m.roe/20,0,1)*20,Leverage:cl(1-m.der/L(c),0,1)*15,Pertumbuhan:cl(c.g/20,0,1)*20};return{t:Math.round(Object.values(p).reduce((a,b)=>a+b)),p}}
+const V=s=>s>=70?{l:'Sangat Menarik',k:'gr'}:s>=55?{l:'Menarik',k:''}:s>=40?{l:'Netral - Pantau',k:'am'}:{l:'Berisiko Tinggi',k:'rd'};
+function swot(c){const m=M(c),l=L(c),S=[],W=[],O=[],R=[];
+if(m.margin>=15)S.push(`margin laba bersih tinggi (${f1(m.margin)}%)`);else if(m.margin<5)W.push(`margin laba tipis (${f1(m.margin)}%)`);
+if(m.roe>=15)S.push(`ROE kuat (${f1(m.roe)}%)`);else if(m.roe<8)W.push(`ROE rendah (${f1(m.roe)}%)`);
+if(isNaN(m.roe))R.push('ekuitas nol/negatif');
+if(m.roa>=6)S.push(`ROA efisien (${f1(m.roa)}%)`);else if(m.roa<2)W.push(`ROA rendah (${f1(m.roa)}%)`);
+if(m.der<=l*.4)S.push(`struktur modal konservatif (DER ${f1(m.der)}x)`);else if(m.der>l){W.push(`leverage tinggi (DER ${f1(m.der)}x)`);R.push('beban bunga dan tekanan likuiditas')}
+if(c.g>=10)O.push(`pertumbuhan pendapatan cepat (${c.g}%)`);else if(c.g>=0)O.push('pertumbuhan moderat; ruang ekspansi lewat efisiensi dan produk baru');else{R.push(`pendapatan menyusut (${c.g}%)`);W.push('tren pendapatan negatif')}
+if(c.ni<=0){W.push('belum profitabel');R.push('arus kas negatif, butuh pendanaan tambahan')}
+if(c.ty==='Publik'){S.push('likuid dan transparan sebagai emiten bursa');O.push('akses pendanaan pasar modal')}
+if(c.ty==='Privat'){R.push('likuiditas rendah dan transparansi terbatas');O.push('potensi nilai tinggi pada tahap awal')}
+return{S:S.length?S:['belum ada keunggulan kuantitatif menonjol'],W:W.length?W:['tidak ada kelemahan rasio yang menonjol'],O:O.length?O:['peluang bergantung pada eksekusi bisnis'],R:R.length?R:['risiko pasar dan makroekonomi umum']}}
+function risk(c){const m=M(c),l=L(c);let p=0;if(m.der>l)p+=2;else if(m.der>l*.6)p++;if(c.ni<=0)p+=3;if(m.margin<5)p++;if(c.g<0)p++;if(isNaN(m.der))p+=3;if(c.ty==='Privat')p+=.5;return{p,l:p>=3?'Tinggi':p>=1.5?'Sedang':'Rendah',k:p>=3?'rd':p>=1.5?'am':'gr'}}
+function narr(c){const m=M(c),s=score(c),v=V(s.t),r=risk(c),sw=swot(c);
+const best=Object.entries(s.p).sort((a,b)=>b[1]/{Margin:25,ROA:20,ROE:20,Leverage:15,Pertumbuhan:20}[b[0]]-a[1]/{Margin:25,ROA:20,ROE:20,Leverage:15,Pertumbuhan:20}[a[0]]);
+return `${c.n} meraih Investment Score ${s.t}/100 (${v.l}) dengan tingkat risiko ${r.l.toLowerCase()}. Margin laba bersih ${f1(m.margin)}%, ROA ${f1(m.roa)}%, ROE ${f1(m.roe)}%, dan DER ${f1(m.der)}x. Faktor terkuat adalah ${best[0][0]}, sedangkan faktor terlemah adalah ${best[4][0]}. Poin kunci: ${sw.S[0]}; perhatikan ${sw.R[0]}.`}
+const mk=(id,cfg)=>{if(CH[id])CH[id].destroy();Chart.defaults.color=getComputedStyle(document.body).getPropertyValue('--mut')||'#64748B';Chart.defaults.borderColor='rgba(148,163,184,.2)';cfg.options={responsive:true,maintainAspectRatio:false,...cfg.options};CH[id]=new Chart(document.getElementById(id),cfg)};
+const COL=['#2563EB','#10B981','#F59E0B'];
+/* nav */
+$('#mb').innerHTML=P('<path d="M3 6h18M3 12h18M3 18h18"/>');
+$('#nav').innerHTML=VW.map(([k,t])=>`<button class="nav" data-v="${k}">${IC[k]}${t}</button>`).join('');
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('#mb').onclick=()=>$('#sb').classList.toggle('open');
+$('#th').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark';go(cur)};
+let cur='dash';
+function go(v){cur=v;$('#sb').classList.remove('open');document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('.nav').forEach(e=>e.classList.toggle('on',e.dataset.v===v));$('#ttl').textContent=VW.find(x=>x[0]===v)[1];({dash:rDash,exp:rExp,cmp:rCmp,an:rAn,rep:rPick}[v])();scrollTo(0,0)}
+/* dashboard */
+function rDash(){const A=pool(),S=A.map(c=>({c,s:score(c).t,r:risk(c)})).sort((a,b)=>b.s-a.s),avg=Math.round(S.reduce((a,x)=>a+x.s,0)/S.length),hi=S.filter(x=>x.r.l==='Tinggi').length;
+$('#kp').innerHTML=`<div class="card kpi"><small>Perusahaan Dianalisis</small><b>${A.length}</b><small>${A.filter(c=>c.ty==='Publik').length} publik, ${A.filter(c=>c.ty!=='Publik').length} privat/input</small></div>
+<div class="card kpi gr"><small>Kinerja Terbaik</small><b>${S[0].c.n}</b><small>Skor ${S[0].s}/100</small></div>
+<div class="card kpi am"><small>Rata-rata Skor</small><b>${avg}/100</b><small>${V(avg).l}</small></div>
+<div class="card kpi rd"><small>Risiko Tinggi</small><b>${hi}</b><small>perusahaan perlu kehati-hatian</small></div>`;
+const top=S.slice(0,4),yrs=[2019,2020,2021,2022,2023];
+mk('c1',{type:'line',data:{labels:yrs,datasets:top.map((x,i)=>({label:x.c.t==='UMKM'||x.c.t==='STARTUP'?x.c.n:x.c.t,data:yrs.map((y,j)=>+(100*Math.pow(1+x.c.g/100,j)*(1+.03*Math.sin(j*1.7+i*2))).toFixed(1)),borderColor:['#2563EB','#10B981','#F59E0B','#8B5CF6'][i],tension:.35,pointRadius:3}))}});
+mk('c2',{type:'bar',data:{labels:S.map(x=>x.c.t==='UMKM'||x.c.t==='STARTUP'||x.c.t==='USER'?x.c.n:x.c.t),datasets:[{data:S.map(x=>x.s),backgroundColor:S.map(x=>x.s>=70?'#10B981':x.s>=55?'#2563EB':x.s>=40?'#F59E0B':'#EF4444'),borderRadius:6}]},options:{plugins:{legend:{display:false}},scales:{y:{max:100,beginAtZero:true}}}});
+const li=(x,t)=>`<div class="row"><span><b style="color:var(--tx)">${x.c.n}</b></span><span>${t}</span></div>`;
+$('#op').innerHTML=[...S].filter(x=>x.c.ni>0).sort((a,b)=>b.c.g-a.c.g).slice(0,3).map(x=>li(x,`<span class="bd gr">Pertumbuhan ${x.c.g}%</span>`)).join('');
+$('#rk').innerHTML=[...S].sort((a,b)=>b.r.p-a.r.p).slice(0,3).map(x=>li(x,`<span class="bd ${x.r.k}">${swot(x.c).R[0]}</span>`)).join('')}
+/* explorer */
+let TY='Semua';
+function rExp(){const secs=['Semua Sektor',...new Set(C.map(c=>c.s))];if(!$('#sec').options.length){$('#sec').innerHTML=secs.map(s=>`<option>${s}</option>`).join('');$('#tp').innerHTML=['Semua','Publik','Privat'].map(t=>`<button class="chip ${t===TY?'on':''}" data-t="${t}">${t}</button>`).join(' ');
+$('#tp').onclick=e=>{if(e.target.dataset.t){TY=e.target.dataset.t;document.querySelectorAll('#tp .chip').forEach(x=>x.classList.toggle('on',x.dataset.t===TY));rExp()}};$('#q').oninput=rExp;$('#sec').onchange=rExp}
+const q=$('#q').value.toLowerCase(),s=$('#sec').value;
+const r=C.filter(c=>(TY==='Semua'||c.ty===TY)&&(s==='Semua Sektor'||c.s===s)&&(c.n+c.t).toLowerCase().includes(q));
+$('#lst').innerHTML=r.length?r.map(c=>{const sc=score(c).t;return`<div class="card co" data-id="${c.id}"><div style="display:flex;justify-content:space-between"><b>${c.n}</b><span class="bd ${V(sc).k}">${sc}</span></div><div style="margin:6px 0 10px"><span class="bd">${c.ty}</span> <span class="bd sim">SIMULASI</span> <span class="bd">${c.s}</span></div>
+<div class="row"><span>Pendapatan</span><span>${rp(c.rev)}</span></div><div class="row"><span>Laba bersih</span><span>${rp(c.ni)}</span></div><div class="row"><span>Aset</span><span>${rp(c.as)}</span></div></div>`}).join(''):'<div class="card">Tidak ada perusahaan yang cocok.</div>';
+document.querySelectorAll('.co').forEach(e=>e.onclick=()=>detail(e.dataset.id))}
+function detail(id){const c=C.find(x=>x.id===id),m=M(c),s=score(c),w=swot(c);
+$('#mdc').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:start"><h2 style="margin:0">${c.n}</h2><button class="chip" id="x">Tutup</button></div>
+<p><span class="bd">${c.ty}</span> <span class="bd sim">SIMULASI</span> <span class="bd">${c.s}</span> <span class="bd ${V(s.t).k}">Skor ${s.t}</span></p><p>${c.d}</p>
+${[['Periode',c.per],['Sumber',c.src],['Pendapatan',rp(c.rev)],['Laba bersih',rp(c.ni)],['Total aset',rp(c.as)],['Ekuitas',rp(c.eq)],['Kewajiban',rp(m.li)],['Margin / ROA / ROE',`${f1(m.margin)}% / ${f1(m.roa)}% / ${f1(m.roe)}%`],['DER',f1(m.der)+'x'],['Pertumbuhan pendapatan',c.g+'%']].map(r=>`<div class="row"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}
+<p>${narr(c)}</p><p><b>Kelebihan:</b> ${w.S.join('; ')}.<br><b>Risiko:</b> ${w.R.join('; ')}.</p><button class="b" id="cp">Bandingkan perusahaan ini</button>`;
+$('#md').classList.add('on');$('#x').onclick=()=>$('#md').classList.remove('on');$('#cp').onclick=()=>{$('#md').classList.remove('on');go('cmp');$('#s1').value=id;rCmpOut()}}
+$('#md').onclick=e=>{if(e.target.id==='md')$('#md').classList.remove('on')};
+/* compare */
+function rCmp(){if(!$('#s1').options.length){const o=C.map(c=>`<option value="${c.id}">${c.n}</option>`).join('');$('#s1').innerHTML=o;$('#s2').innerHTML=o;$('#s3').innerHTML='<option value="">- Perusahaan ke-3 (opsional) -</option>'+o;$('#s1').value='bbca';$('#s2').value='tlkm';['s1','s2','s3'].forEach(i=>$('#'+i).onchange=rCmpOut)}rCmpOut()}
+function rCmpOut(){const ids=[...new Set(['s1','s2','s3'].map(i=>$('#'+i).value).filter(Boolean))];
+if(ids.length<2){$('#cmp').innerHTML='<div class="card">Pilih minimal 2 perusahaan yang berbeda.</div>';return}
+const cs=ids.map(i=>C.find(c=>c.id===i)),ms=cs.map(M),ss=cs.map(c=>score(c).t);
+const I=[['Pendapatan',(c)=>c.rev,1,v=>rp(v)],['Laba bersih',c=>c.ni,1,v=>rp(v)],['Profit margin',(c,m)=>m.margin,1,v=>f1(v)+'%'],['ROA',(c,m)=>m.roa,1,v=>f1(v)+'%'],['ROE',(c,m)=>m.roe,1,v=>f1(v)+'%'],['DER (lebih rendah lebih baik)',(c,m)=>m.der,0,v=>f1(v)+'x']];
+const wins=cs.map(()=>0),txt=[];
+const rows=I.map(([k,fn,hi,fm])=>{const v=cs.map((c,i)=>fn(c,ms[i])),ok=v.map(x=>isNaN(x)?(hi?-Infinity:Infinity):x),b=ok.indexOf(hi?Math.max(...ok):Math.min(...ok));wins[b]++;
+txt.push(`<li><b>${k.split(' (')[0]}:</b> ${cs[b].n} unggul (${fm(v[b])})${cs.length>1?`, dibanding ${cs.filter((_,i)=>i!==b).map((c,j)=>`${c.n} ${fm(v[cs.indexOf(c)])}`).join(' dan ')}`:''}.</li>`);
+return`<tr><td>${k}</td>${v.map((x,i)=>`<td class="${i===b?'best':''}">${fm(x)}</td>`).join('')}</tr>`}).join('');
+const sb=ss.indexOf(Math.max(...ss)),wb=wins.indexOf(Math.max(...wins)),win=ss[sb]>=ss[wb]?sb:wb;
+$('#cmp').innerHTML=`<div class="card sw"><h3>Tabel Perbandingan</h3><table><tr><th>Indikator</th>${cs.map(c=>`<th>${c.n}</th>`).join('')}</tr>${rows}<tr><td><b>Investment Score</b></td>${ss.map((s,i)=>`<td class="${i===sb?'best':''}">${s}/100</td>`).join('')}</tr></table></div>
+<div class="g g2"><div class="card"><h3>Profitabilitas (%)</h3><div class="ch"><canvas id="c3"></canvas></div></div><div class="card"><h3>Investment Score</h3><div class="ch"><canvas id="c4"></canvas></div></div></div>
+<div class="card"><h3>Interpretasi Otomatis</h3><ul class="l">${txt.join('')}</ul><p><b>Kesimpulan:</b> ${cs[win].n} paling unggul secara keseluruhan (skor ${ss[win]}/100, unggul pada ${wins[win]} dari ${I.length} indikator). ${ss[sb]!==ss[win]?'':''}Selisih skor dengan peringkat terakhir adalah ${Math.max(...ss)-Math.min(...ss)} poin. Perhatikan bahwa DER bank tidak langsung sebanding dengan sektor non-keuangan, dan perbedaan skala (publik vs UMKM) memengaruhi pendapatan absolut.</p></div>`;
+mk('c3',{type:'bar',data:{labels:['Margin','ROA','ROE'],datasets:cs.map((c,i)=>({label:c.n,data:[ms[i].margin,ms[i].roa,isNaN(ms[i].roe)?0:ms[i].roe],backgroundColor:COL[i],borderRadius:6}))}});
+mk('c4',{type:'bar',data:{labels:cs.map(c=>c.n),datasets:[{data:ss,backgroundColor:COL,borderRadius:6}]},options:{plugins:{legend:{display:false}},scales:{y:{max:100,beginAtZero:true}}}})}
+/* analyzer */
+const FD=[['cap','Modal awal',500],['rev','Pendapatan tahunan',800],['opx','Biaya operasional tahunan',620],['ast','Total aset',900],['lia','Total kewajiban',350],['gr','Pertumbuhan pendapatan (%/th)',12]];
+function rAn(){if(!$('#fm').children.length){$('#fm').innerHTML=FD.map(f=>`<div><label>${f[1]}</label><input type="number" id="f_${f[0]}" value="${f[2]}"></div>`).join('')+'<div style="align-self:end"><button class="b" id="usei">Gunakan di Laporan</button></div>';$('#fm').oninput=rAnOut;$('#usei').onclick=()=>{rAnOut(1);go('rep')}}rAnOut()}
+function rAnOut(use){const v=k=>+$('#f_'+k).value||0,cap=v('cap'),rev=v('rev'),ni=rev-v('opx'),as=v('ast'),eq=as-v('lia');
+if(rev<=0||as<=0){$('#an').innerHTML='<div class="card">Isi pendapatan dan aset dengan nilai positif.</div>';return}
+const c={id:'custom',n:'Bisnis Anda',t:'USER',ty:'Input',s:'Umum',rev,ni,as,eq,g:v('gr'),per:'Input pengguna',src:'Input pengguna'};if(use===1)CUSTOM=c;
+const m=M(c),s=score(c),vd=V(s.t),r=risk(c),roi=cap>0?ni/cap*100:NaN,pb=ni>0&&cap>0?cap/ni:NaN,w=swot(c);
+$('#an').innerHTML=`<div class="g g2"><div class="card" style="text-align:center"><h3>Investment Score</h3><div class="ch" style="height:190px"><canvas id="c5"></canvas></div><div style="font-size:34px;font-weight:700;margin-top:-62px">${s.t}</div><span class="bd ${vd.k}">${vd.l}</span> <span class="bd ${r.k}">Risiko ${r.l}</span>
+<div style="text-align:left;margin-top:16px">${Object.entries(s.p).map(([k,x])=>`<div class="row"><span>${k}</span><span>${x.toFixed(1)}</span></div><div class="pb"><i style="width:${x/25*100}%"></i></div>`).join('')}</div></div>
+<div class="card"><h3>Rasio Keuangan</h3>${[['Laba bersih',rp(ni)],['ROI (laba / modal awal)',f1(roi)+'%'],['Estimasi balik modal',isNaN(pb)?'tidak tercapai':f1(pb)+' tahun'],['Profit margin',f1(m.margin)+'%'],['ROA',f1(m.roa)+'%'],['ROE',f1(m.roe)+'%'],['DER',f1(m.der)+'x']].map(x=>`<div class="row"><span>${x[0]}</span><span><b>${x[1]}</b></span></div>`).join('')}</div></div>
+<div class="card"><h3>Analisis AI (simulasi berbasis aturan)</h3><p>${narr(c)} ${isNaN(pb)?'Dengan laba saat ini, modal belum dapat kembali; ubah struktur biaya sebelum berinvestasi.':pb<=3?`Estimasi balik modal ${f1(pb)} tahun tergolong cepat.`:`Estimasi balik modal ${f1(pb)} tahun relatif panjang; uji ketahanan arus kas.`}</p>
+<div class="sg"><div><b style="color:var(--grn)">Kekuatan</b>${w.S.join('; ')}</div><div><b style="color:var(--red)">Kelemahan</b>${w.W.join('; ')}</div><div><b style="color:var(--pri)">Peluang</b>${w.O.join('; ')}</div><div><b style="color:var(--amb)">Risiko</b>${w.R.join('; ')}</div></div></div>`;
+mk('c5',{type:'doughnut',data:{datasets:[{data:[s.t,100-s.t],backgroundColor:[s.t>=70?'#10B981':s.t>=55?'#2563EB':s.t>=40?'#F59E0B':'#EF4444','rgba(148,163,184,.25)'],borderWidth:0}]},options:{rotation:-90,circumference:180,cutout:'75%',plugins:{legend:{display:false},tooltip:{enabled:false}}}})}
+/* report */
+let REP=null,SEL=new Set(['bbca','tlkm','asii','icbp','logi']);
+function rPick(){$('#pick').innerHTML=pool().map(c=>`<label class="chip ${SEL.has(c.id)?'on':''}"><input type="checkbox" hidden value="${c.id}" ${SEL.has(c.id)?'checked':''}>${c.t==='UMKM'||c.t==='STARTUP'||c.t==='USER'?c.n:c.t}</label>`).join('');
+document.querySelectorAll('#pick input').forEach(i=>i.onchange=()=>{i.checked?SEL.add(i.value):SEL.delete(i.value);i.parentNode.classList.toggle('on',i.checked)});gen()}
+function gen(){const A=pool().filter(c=>SEL.has(c.id)).map(c=>({c,s:score(c).t,r:risk(c)})).sort((a,b)=>b.s-a.s);
+if(A.length<2){$('#rep').innerHTML='Pilih minimal 2 perusahaan.';REP=null;return}
+const t=A[0],u=A[1],z=A[A.length-1],w=swot(t.c),tm=M(t.c),um=M(u.c);const why=[];
+if(tm.margin>um.margin)why.push('margin laba lebih tinggi');if(tm.roe>um.roe)why.push('ROE lebih baik');if(tm.der<um.der)why.push('leverage lebih rendah');if(t.c.g>u.c.g)why.push('pertumbuhan lebih cepat');
+REP={title:'Laporan Analisis Investasi - InvestWise AI',secs:[
+{h:'1. Ringkasan',p:[`Tanggal: ${new Date().toLocaleDateString('id-ID',{dateStyle:'long'})}. Cakupan: ${A.length} perusahaan. Semua angka bersifat SIMULASI/ilustratif (FY2023, Rp miliar) dan bukan nasihat investasi.`]},
+{h:'2. Peringkat',p:A.map((x,i)=>`${i+1}. ${x.c.n} - Skor ${x.s}/100 (${V(x.s).l}), risiko ${x.r.l}, ROE ${f1(M(x.c).roe)}%, margin ${f1(M(x.c).margin)}%.`)},
+{h:'3. Rekomendasi',p:[`Paling potensial: ${t.c.n}. ${narr(t.c)}`,`Dibanding ${u.c.n} (skor ${u.s}), selisih ${t.s-u.s} poin${why.length?'; unggul karena '+why.join(', '):''}.`,`Kehati-hatian: ${z.c.n} berada di peringkat terbawah (skor ${z.s}); risiko utama: ${swot(z.c).R[0]}.`]},
+{h:`4. Analisis SWOT - ${t.c.n}`,p:[`Kelebihan: ${w.S.join('; ')}.`,`Kelemahan: ${w.W.join('; ')}.`,`Peluang: ${w.O.join('; ')}.`,`Risiko: ${w.R.join('; ')}.`]},
+{h:'5. Catatan',p:['Analisis dihasilkan oleh mesin aturan JavaScript di browser, tanpa AI/API eksternal. Lakukan riset mandiri dan konsultasikan dengan penasihat keuangan berlisensi.']}]};
+$('#rep').innerHTML=`<h2 style="margin:0">${REP.title}</h2>`+REP.secs.map(s=>`<h4>${s.h}</h4>${s.p.map(x=>`<p>${x}</p>`).join('')}`).join('')}
+$('#gen').onclick=gen;
+$('#dl').onclick=async()=>{if(!REP)return;if(!window.jspdf){alert('Pustaka PDF belum termuat (butuh koneksi internet).');return}
+const d=new jspdf.jsPDF({unit:'pt',format:'a4'});let y=50;const put=(t,sz,b)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(sz);d.splitTextToSize(t,495).forEach(l=>{if(y>790){d.addPage();y=50}d.text(l,50,y);y+=sz+5})};
+put(REP.title,17,1);REP.secs.forEach(s=>{y+=8;put(s.h,12,1);s.p.forEach(x=>put(x,10))});
+const blob=d.output('blob'),fn='InvestWise-AI-Laporan.pdf';
+try{const dl=window.claude&&await claude.use('downloads');if(dl){await dl.save({filename:fn,data:blob});return}}catch(e){if(e&&e.code==='declined')return}
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.click()};
+go('dash');
+</script></body></html>
